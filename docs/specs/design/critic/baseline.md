@@ -183,7 +183,7 @@
 
 | # | 项 | 宿主现在期待 | DMG skill 实际 | 分身实际 | 后果 |
 |---|---|---|---|---|---|
-| G1 | 技能名 | 写死 `DMG预审` | frontmatter `name: dmg-review-v2` | `name: gao-twin-prereview`（description 里含「DMG预审」触发词） | 原样安装时 `/DMG预审` 不命中命令，退化为普通文本，走哪条路径不确定（内网是否另有同名包装 skill 待核实，§6 Q1） |
+| G1 | 技能名 | 写死 `DMG预审` | frontmatter `name: dmg-review-v2` | `name: gao-twin-prereview`（description 里含「DMG预审」触发词） | ~~原样安装时 `/DMG预审` 不命中命令~~ **2026-12-15 更正：不成立。**服务端会用 skill 文件夹名注册命令别名，内网文件夹名为 `DMG预审`，可以命中（见 SPEC-DES-011 §2.1） |
 | G2 | 结果文件 | `评估报告_<文件名>_<技能名>/annotations.json` | `[Artifact Folder]/dmg-report-<page>.html`，旁边有 `report.json` / `issues.json` / `fix-instructions.md` | 回复里的 markdown | 定位点、面板、采纳都不会出现；采集静默结束 |
 | G3 | 定位 | `xpath` | `selector` + `text`（明确拒绝坐标） | 不定位 | 结构不通 |
 | G4 | 分类 | 3 大类 13 子类（规范遵从） | 14 类问题代码（X A I C F H D M V K W L B Q）+ 快检规则 id | 六个关注点 | 前端分类表套不上 |
@@ -284,3 +284,4 @@
 | 2026-12-08 | 初版：宿主现状、两个 skill 现状、对接缺口 G1–G10、演进建议（未定案）、待核实 Q1–Q6 |
 | 2026-12-09 | 移入 `design/critic/` 子目录 |
 | 2026-12-10 | 头部补充：聚焦 DMG、skill 仓库地址与最新版变化；§4–§5 由 011–014 承接 |
+| 2026-12-15 | 更正 §4 G1：skill 文件夹名会注册为命令别名，技能名不一致不影响触发 |

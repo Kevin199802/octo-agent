@@ -1,6 +1,6 @@
 # SPEC-DES-011 — Critic：Octo 宿主说明与通信协议
 
-> 状态：v1（2026-12-10）· 领域 agents/design
+> 状态：v1.3（2026-12-17）· 领域 agents/design
 >
 > 读者：评审 skill 作者（设计同事）**及其 AI**。读完这一份，应能知道 skill 在 Octo 里是怎么被执行的、能用到宿主的哪些能力、哪些能力不存在，以及需要新能力时怎么提。
 >
@@ -18,31 +18,33 @@
 
 ---
 
-## 2. 评审 skill 在 Octo 里是怎么被执行的（2026-12-10 现状）
+## 2. 评审 skill 在 Octo 里是怎么被执行的（2026-12-17 起，SPEC-DES-013）
 
 ### 2.1 触发
 
-用户在 Design 结果页点「评估 → DMG预审」，前端往当前对话发送：
+用户在 Design 结果页点「评估 → DMG预审」后，宿主：
+
+1. **拍快照**：把被评审的 HTML，连同它以相对路径引用、位于页面目录之内的本地文件（图片、样式、脚本），按原相对路径拷到 `<页面目录>/.critic/<页面名>-<YYYYMMDD-HHmmss>/`。每次评审一个新文件夹；
+2. **建评审会话**：以当前对话为父，建一个由评审代理 `octo_critic` 执行的子会话。评审与当前对话**并行**，用户评审期间可以继续在对话里改页面；
+3. **执行命令** `/DMG预审`：**SKILL.md 全文**由宿主直接注入评审会话（不经任何代理判断），命令参数为：
 
 ```
-@DMG预审 评估下这个页面: <页面绝对路径>, 评估结果保存到目录: <页面所在目录>/
+评估下这个页面: <快照里的页面绝对路径>, 评估结果保存到目录: <快照文件夹>/
 ```
 
-随后：
+命令名用的是 **skill 文件夹名**：服务端除 SKILL.md 里的 `name` 外，还会用文件夹名注册同一个命令（`packages/opencode/src/command/index.ts`）。内网 skill 的文件夹名是 `DMG预审`，SKILL.md 里的 `name`（`dmg-review-v2`）不用改。**文件夹名请保持 `DMG预审` 不变**，改了按钮就找不到这个 skill。
 
-1. `@DMG预审` 转为 `/DMG预审` 命令，**SKILL.md 全文**作为这条消息的内容发给路由代理 `octo_make`；
-2. 路由代理按自己的提示词判断后，用子会话派给 `octo_design`（生成单页产物的代理）或 `octo_code`（多文件工程的代理），并要求它「先调用 skill 工具加载」该 skill。路由的分类规则里没有「评审」这一类，派给哪一个并不固定，内网两种都出现过；
-3. 被派到的代理（下称「执行代理」）加载 skill，按 SKILL.md 执行。
-
-`DMG预审` 这个命令名要和 SKILL.md frontmatter 的 `name` 一致才会生效。
-
-计划中的改动：评审改由专门的 `octo_critic` 直接执行，不再经过路由（SPEC-DES-013）。
+（2026-12-17 之前：按钮往当前对话发上面那句话，`/DMG预审` 把 SKILL.md 注入路由代理 `octo_make`，再由它派给 `octo_design` 或 `octo_code` 执行，评审期间对话被占用。）
 
 ### 2.2 执行代理能看到什么
 
-- SKILL.md 全文，以及上面那句话（含页面路径）；
-- `[Artifact Folder]`：本会话的产物目录，写进这里的文件可以作为产物卡片展示；
-- `[Existing artifacts in this session]`：本会话已登记的产物列表。
+执行代理即 `octo_critic`。它能看到：
+
+- SKILL.md 全文，以及上面那句话。**页面路径指向快照副本**，不是用户正在编辑的原页面；评审期间原页面可能被用户改动，评审结论对应的是点击时刻的页面；
+- `[Artifact Folder]`：当前对话的产物目录，写进这里的文件可以作为产物卡片展示（与改动前相同）；
+- `[Existing artifacts in this session]`：当前对话已登记的产物列表。
+
+看不到当前对话的生成过程，当前对话也看不到评审过程。
 
 **宿主不会给 skill 脚本传任何参数。**脚本的命令行（包括 `--viewports`、`--out-dir`）都是模型照 SKILL.md 自己拼的。SKILL.md 里的示例写了什么参数，模型就可能照着传什么。
 
@@ -50,17 +52,19 @@
 
 | 能力 | 现状 |
 |---|---|
-| 读写文件、搜索 | 可以 |
-| 执行命令（`bash` 工具） | 可以。在用户本机执行：Mac 上是 bash/zsh；**Windows 上优先用 PowerShell**（pwsh → powershell → Git Bash → cmd） |
+| 读文件、搜索 | 可以 |
+| 用文件工具写文件（`write` / `edit`） | **只能写 `.critic/` 下的文件**（即快照文件夹），其他位置会被拒绝，以保证评审不改动原页面 |
+| 执行命令（`bash` 工具） | 可以。在用户本机执行：Mac 上是 bash/zsh；**Windows 上优先用 PowerShell**（pwsh → powershell → Git Bash → cmd）。脚本经命令行写文件（如快检输出、报告）不受上一行的限制 |
 | 运行 Node 脚本 | 取决于用户机器上有没有 Node。Octo 不保证提供 |
-| 派子代理（`task`） | 只能派深评子代理 `critic_batch`，其他不能（SPEC-DES-012，内网验证中）。子代理**看不到 SKILL.md**，只拿到执行代理在任务里交给它的内容（如批次文件路径） |
-| 向用户提问（`question`） | 仅当 skill 明确要求用户确认时使用 |
+| 派子代理（`task`） | 只能派深评子代理 `critic_batch`，其他不能（SPEC-DES-012）。子代理**看不到 SKILL.md**，只拿到执行代理在任务里交给它的内容（如批次文件路径） |
+| 向用户提问（`question`） | **不可用**。评审与对话并行，没有人在等着回答；需要确认的地方请给出默认做法 |
 
 ### 2.4 一次评审就是一轮回复
 
-- 模型在一轮回复里执行完 skill，回复结束，评审就结束了。**回复结束后，模型不会再被唤起**，除非用户发新消息。
-- 让模型在回复里挂着等（例如起一个本机服务等按钮点击），这一轮会一直显示为进行中，用户在这个对话里做不了别的事。不要这样设计。
+- 模型在评审会话的一轮回复里执行完 skill，回复结束，评审就结束了。**回复结束后，模型不会再被唤起。**
+- 让模型在回复里挂着等（例如起一个本机服务等按钮点击），评审卡片会一直显示「评审中」，「评估」按钮也一直不可点。不要这样设计。
 - 回复过程中写出的中间文件，用户在回复结束前看不到，除非在回复里声明成产物。
+- 回复的**最后一句**会显示在评审卡片上（如「不通过：P0 2 条、P1 9 条」），请让它是一句结论。
 
 ### 2.5 结果怎么呈现给用户
 
@@ -83,7 +87,7 @@
 | 执行 skill、读写文件、执行命令 | 已有 | §2 |
 | 产物卡片展示 HTML 报告 | 已有 | §2.5 |
 | 深评派子代理并行 | 内网验证中 | SPEC-DES-012；SKILL.md 第 3 步「支持子代理时 4 批同时发出」即会生效。前提：skill 为 `fix1209g` 及以后（生成 `deep-batches/`），且快检摘要不再把深评指向整包（见该 spec §2） |
-| 评审由 `octo_critic` 直接执行，不经路由 | 计划中 | SPEC-DES-013；skill 不用改 |
+| 评审由 `octo_critic` 直接执行，不经路由；与对话并行；评审对象为快照 | 已实现，待验证 | SPEC-DES-013；skill 不用改（§2） |
 | 报告把修改指令放进对话输入框 | 计划中 | SPEC-DES-014；skill 需配合改报告按钮 |
 
 ---
@@ -108,7 +112,7 @@
 | 编号 | 特性 | Agent 侧 | skill 侧 |
 |---|---|---|---|
 | [SPEC-DES-012](deep-review-subagent.md) | 深评按批次派子代理 | 新增子代理、放开派发 | 不改逻辑；需 `fix1209g` 及以后，`report.md` 一处措辞待修 |
-| [SPEC-DES-013](critic-agent.md) | 按钮直接触发 `octo_critic` | 新增 agent、前端接线、技能名改读配置 | 无 |
+| [SPEC-DES-013](critic-agent.md) | 按钮直接触发 `octo_critic`，与对话并行 | 新增 agent、页面快照、前端接线与评审卡片 | 无 |
 | [SPEC-DES-014](report-to-composer.md) | 报告「一键修改」放进输入框 | 接收消息、回执 | 报告按钮改发这条消息 |
 
 ---
@@ -125,12 +129,14 @@
 
 | 内容 | 位置 |
 |---|---|
-| 「评估」下拉与发送那句话 | `packages/app/octoapp/pages/make/components/result-viewer/action-bar.tsx`（`AssessmentDropdown`） |
-| `@技能` 转 `/命令`、发送消息 | `packages/app/octoapp/pages/make/index.tsx`（`sendMessage`） |
+| 「评估」下拉 | `packages/app/octoapp/pages/make/components/result-viewer/action-bar.tsx`（`AssessmentDropdown`） |
+| 快照、命令参数、评审卡片状态判定 | `packages/app/octoapp/pages/make/utils/critic-review.ts` |
+| 发起评审、恢复评审会话 | `packages/app/octoapp/pages/make/index.tsx`（`startCriticReview`、`restoreCriticSessionsFor`） |
+| 评审卡片 | `packages/app/octoapp/pages/make/components/critic-review-card.tsx` |
 | skill 作为命令注入 SKILL.md | `packages/opencode/src/command/index.ts`、`packages/opencode/src/session/prompt.ts` |
 | skill 的加载与命名 | `packages/opencode/src/skill/index.ts` |
 | 各代理的定义与权限 | `packages/opencode/src/agent/agent.ts` |
-| 路由代理、生成代理的提示词 | `packages/opencode/src/agent/prompt/octo_make.txt`、`octo_design.txt` |
+| 评审代理、深评子代理的提示词 | `packages/opencode/src/agent/prompt/octo_critic.txt`、`critic_batch.txt` |
 | 产物卡片解析 | `packages/app/octoapp/pages/make/utils/artifact-cards.ts` |
 | HTML 预览与 iframe 消息 | `packages/app/octoapp/pages/make/components/result-viewer/html-renderer.tsx` |
 | Windows 上的 shell 选择 | `packages/opencode/src/shell/shell.ts` |
@@ -144,3 +150,5 @@
 | 2026-12-09 | 草案 v0：分工边界 + 四文件接口契约 |
 | 2026-12-10 | v1：改为「宿主说明与通信协议」。删去四文件契约（skill 现状一项都没有，不作为前置要求）；具体格式下放到各特性 spec |
 | 2026-12-11 | v1.1：按内网实测更新——路由会派给 `octo_design` 或 `octo_code`（§2.1）；执行代理可派 `critic_batch`，子代理看不到 SKILL.md（§2.3）；SPEC-DES-012 的 skill 侧前提（§3、§5） |
+| 2026-12-15 | v1.2：更正 §2.1——命令名也可以是 skill 文件夹名（服务端注册了别名），`name` 与按钮名不一致不影响触发；文件夹名需保持 `DMG预审` |
+| 2026-12-17 | v1.3：按 SPEC-DES-013 实现重写 §2——评审由 `octo_critic` 在独立子会话执行、与对话并行；页面先拍快照到 `.critic/<页面名>-<时间>/`，命令参数指向快照；文件工具只能写 `.critic/`；`question` 不可用；回复最后一句显示在评审卡片上。§3、§5、§7 同步 |
