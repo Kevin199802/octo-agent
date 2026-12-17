@@ -175,6 +175,8 @@ UXAI：
 
 结果（2026-12-17）：上述新增用例全部通过（agent 2 个、critic-review 14 个）。`agent.test.ts` 另有 2 个失败、`persist-desktop-debounce.test.ts` 3 个失败，均为 dev 上原有（断言未包含 dev 新绑定的 `octo-d2c` MCP / 持久化去抖），与本改动无关。
 
+外网界面验证（2026-12-17，dev 版应用，DeepSeek V4 Pro，DMG skill v2.4，按 §5.4 步骤）：T1–T6 通过（T4：快照标题为修改前、原页面为修改后，`deep-1..4.json` 在 3 分钟内写出；T5：刷新与完整重启后卡片均在）；T7 未单独跑（T2 中 `octo_design` 修改页面未出现深评卡片，权限由单测锁住）；T8 未做（运行中改名受 skill 列表缓存影响，不能稳定复现）。
+
 服务端链路（源码起 server + curl，用假 skill，2026-12-17）：建 `parentID` 子会话执行 `/<文件夹名>`，命令未被转成 subtask，SKILL.md 注入 critic 会话、`[Artifact Folder]` 与评审元数据 part 保留；主对话没有任何消息；写 `.critic/` 内文件成功、原页面未被改；中止 critic 会话后最后一条回复为 `MessageAbortedError`，评审期间只有 critic 会话为 busy。
 
 ### 5.2 外网手动
@@ -211,6 +213,7 @@ UXAI：
 - DMG skill `fix1209g` 或更新，文件夹名保持 `DMG预审`。查看版本（PowerShell）：`Get-Content "$env:USERPROFILE\.config\octo\skill\DMG预审\VERSION"`。
 - 模型任选，能看图更好，但不是必须。
 - 准备一个 Design 对话，里面已生成一个页面（如「做一个出库审批列表页」）。
+- **点「评估」前确认结果区当前激活的是被评审的页面 tab**：评审报告本身也是 HTML tab，也有「评估」按钮，误点会去评审报告（外网验证时重启后恢复的激活 tab 就是报告）。
 
 **评审结果在哪里**
 
@@ -254,3 +257,4 @@ Get-ChildItem "<工作区目录>" -Recurse -Directory -Force -Filter ".critic" |
 | 2026-12-15 | v1.2：§3.4 写定第一版交互（评审算作一轮回复：主对话忙碌、消息排队、停止可中止；卡片三态与「重新评审」），附流程图与状态图；spike 判据加第 5 条；§3.3 改为「命令名不用改」（服务端会用 skill 文件夹名注册别名，原「技能名读配置」删除）；验证 V5 改为排队，新增 V8–V11 |
 | 2026-12-17 | v1.3：spike 定案路径 A（独立子会话，评审与对话并行），§3.2 记三条路径的实测结论；`octo_critic` 改为 primary（前端对其会话执行 `session.command`，subagent 会被转成 subtask），`edit` 只放行 `.critic/`；新增 §3.3 发起流程（命令注入 SKILL.md，不靠 skill 工具：它只认 `name` 且受按代理配置过滤）、§3.4 make 页接线（critic 会话不进 `childSessionIDs`）、§3.5 快照；§3.6 交互改为并行（取消「主对话忙碌 / 消息排队」——现状并无排队，忙碌时不能发送）；§2 补现状不能发消息、结果混放；§5 验证重写（V5 改并行、V9 停止只停评审、新增 V12 快照、N2 限流） |
 | 2026-12-17 | v1.4：已实现（UXAI `feat/critic-agent`）。§3.6「重新评审」改为另起一张新卡片（新快照、新会话），原卡片保留为「未完成」；§5.1 补自动化与服务端链路验证结果；新增 §5.4 给测试同学的内网验证步骤 |
+| 2026-12-17 | v1.4.1：§5.1 补外网界面验证结果；§5.4 准备项补「确认激活的是页面 tab」 |
