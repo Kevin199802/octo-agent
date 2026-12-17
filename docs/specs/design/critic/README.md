@@ -22,7 +22,7 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 | 顺序 | 特性 | 对用户的变化 | Agent 侧 | skill 侧 | 状态 |
 |---|---|---|---|---|---|
 | 1 | [SPEC-DES-012](deep-review-subagent.md) 深评派子代理 | 深评更快、更稳 | [S] | 需 `fix1209g` 及以后；`report.md` 一处措辞待修 | 已合入（PR #1248，1.20.1 暂定） |
-| 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照；不占生成上下文 | [M] | 无 | v1.4 已实现（分支 `feat/critic-agent`，Draft PR 待提） |
+| 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照；不占生成上下文 | [M] | 无 | v1.4 已实现（UXAI Draft PR #1291），验证中 |
 | 3 | [SPEC-DES-014](report-to-composer.md) 一键修改放进输入框 | 报告里点一下，修改指令进输入框，发送即改 | [S] | [S] | 草案 v1 |
 
 ## 后续需求（未排期）

@@ -14,10 +14,10 @@
 
 | 项 | 内容 |
 |---|---|
-| 状态 | 已实现，Draft PR 待提；外网界面验证、内网验证待做 |
+| 状态 | Draft PR 已提（2026-12-17）；外网界面验证、内网验证进行中 |
 | spec | [critic-agent.md](critic-agent.md) |
-| PR | UXAI（待提），分支 `feat/critic-agent` |
-| 代码提交 | 待提交后补 |
+| PR | UXAI [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)（Draft），分支 `feat/critic-agent` |
+| 代码提交 | `ceec36a41` 新增 octo_critic 评审代理、深评派发权限移交<br>`5edff616b` 「DMG预审」直接发起独立评审（快照 + 评审卡片） |
 | 依赖的 skill 版本 | 不改 skill；深评分批仍需 DMG预审 `fix1209g` 及以后（同 SPEC-DES-012）。skill 文件夹名须保持 `DMG预审` |
 | 内网版本 | 待定 |
 

@@ -1,6 +1,6 @@
 # SPEC-DES-013 — Critic Agent：「DMG预审」按钮直接触发评审
 
-> 状态：v1.4 已实现（2026-12-17，UXAI 分支 `feat/critic-agent`，Draft PR 待提；外网界面验证与内网验证待做）· 规模 [M] · 领域 agents/design
+> 状态：v1.4 已实现（2026-12-17，UXAI Draft PR [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)，分支 `feat/critic-agent`；外网界面验证与内网验证进行中）· 规模 [M] · 领域 agents/design
 >
 > 分工：**Agent 侧全部；skill 侧零改动**
 >
