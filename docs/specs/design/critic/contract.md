@@ -1,6 +1,6 @@
 # SPEC-DES-011 — Critic：Octo 宿主说明与通信协议
 
-> 状态：v1.3（2026-12-17）· 领域 agents/design
+> 状态：v1.4（2026-12-17）· 领域 agents/design
 >
 > 读者：评审 skill 作者（设计同事）**及其 AI**。读完这一份，应能知道 skill 在 Octo 里是怎么被执行的、能用到宿主的哪些能力、哪些能力不存在，以及需要新能力时怎么提。
 >
@@ -41,8 +41,9 @@
 执行代理即 `octo_critic`。它能看到：
 
 - SKILL.md 全文，以及上面那句话。**页面路径指向快照副本**，不是用户正在编辑的原页面；评审期间原页面可能被用户改动，评审结论对应的是点击时刻的页面；
-- `[Artifact Folder]`：当前对话的产物目录，写进这里的文件可以作为产物卡片展示（与改动前相同）；
-- `[Existing artifacts in this session]`：当前对话已登记的产物列表。
+- `[Artifact Folder]`：**本次评审的报告目录** `<快照文件夹>/report`。每次评审一个，再评审不会覆盖上一次的报告。它不再是当前对话的产物目录（2026-12-17 v1.4 起）。
+
+看不到当前对话的产物列表（`[Existing artifacts in this session]`）。
 
 看不到当前对话的生成过程，当前对话也看不到评审过程。
 
@@ -53,28 +54,30 @@
 | 能力 | 现状 |
 |---|---|
 | 读文件、搜索 | 可以 |
-| 用文件工具写文件（`write` / `edit`） | **只能写 `.critic/` 下的文件**（即快照文件夹），其他位置会被拒绝，以保证评审不改动原页面 |
+| 用文件工具写文件（`write` / `edit`） | **只能写 `.critic/` 下的文件**（即快照文件夹及其下的报告目录），其他位置会被拒绝，以保证评审不改动原页面 |
 | 执行命令（`bash` 工具） | 可以。在用户本机执行：Mac 上是 bash/zsh；**Windows 上优先用 PowerShell**（pwsh → powershell → Git Bash → cmd）。脚本经命令行写文件（如快检输出、报告）不受上一行的限制 |
 | 运行 Node 脚本 | 取决于用户机器上有没有 Node。Octo 不保证提供 |
 | 派子代理（`task`） | 只能派深评子代理 `critic_batch`，其他不能（SPEC-DES-012）。子代理**看不到 SKILL.md**，只拿到执行代理在任务里交给它的内容（如批次文件路径） |
 | 向用户提问（`question`） | **不可用**。评审与对话并行，没有人在等着回答；需要确认的地方请给出默认做法 |
+| 连续 3 次完全相同的工具调用 | **会被拒绝**（`doom_loop` 关闭）。被拒后换一种做法，不要原样重试 |
 
 ### 2.4 一次评审就是一轮回复
 
 - 模型在评审会话的一轮回复里执行完 skill，回复结束，评审就结束了。**回复结束后，模型不会再被唤起。**
-- 让模型在回复里挂着等（例如起一个本机服务等按钮点击），评审卡片会一直显示「评审中」，「评估」按钮也一直不可点。不要这样设计。
+- 让模型在回复里挂着等（例如起一个本机服务等按钮点击），评审卡片会一直显示「评审中」，「DMG预审」也一直不可点。不要这样设计。
+- 回复中途就交付的初版报告（SKILL 第 0 步）照常显示为报告卡片；但只有这一轮**正常结束**，卡片才会显示「完成」。中途退出应用等情况，卡片显示「未完成（评审已中断）」。
 - 回复过程中写出的中间文件，用户在回复结束前看不到，除非在回复里声明成产物。
 - 回复的**最后一句**会显示在评审卡片上（如「不通过：P0 2 条、P1 9 条」），请让它是一句结论。
 
 ### 2.5 结果怎么呈现给用户
 
-- 报告文件写进 `[Artifact Folder]`，在回复里用一行声明：
+- 报告文件写进 `[Artifact Folder]`（本次评审的报告目录），在回复里用一行声明：
 
   ```
   <artifact type="text/link"><报告文件路径></artifact>
   ```
 
-  对话里会出现一张卡片，点开后在结果区以 tab 显示。
+  对话里会出现一张卡片，点开后在结果区以 tab 显示。报告在点目录 `.critic/` 下，**不出现在「文件管理」里**，评审卡片里的报告卡片是唯一入口；这个 tab 上不提供「DMG预审」。
 - 不要在回复里输出报告的完整 HTML（`<artifact type="text/html">…全文…</artifact>`）。界面上它也显示为卡片，但模型要把整份 HTML 逐字输出一遍，回复会明显变慢。
 - HTML 在结果区的 iframe 里渲染，页面脚本可以正常运行。iframe 与宿主之间只能用 `postMessage` 通信，可用的消息见 §4。
 
@@ -130,8 +133,9 @@
 | 内容 | 位置 |
 |---|---|
 | 「评估」下拉 | `packages/app/octoapp/pages/make/components/result-viewer/action-bar.tsx`（`AssessmentDropdown`） |
-| 快照、命令参数、评审卡片状态判定 | `packages/app/octoapp/pages/make/utils/critic-review.ts` |
-| 发起评审、恢复评审会话 | `packages/app/octoapp/pages/make/index.tsx`（`startCriticReview`、`restoreCriticSessionsFor`） |
+| 快照、命令参数、报告目录前缀、评审卡片状态判定 | `packages/app/octoapp/pages/make/utils/critic-review.ts` |
+| 发起评审（快照 → 建会话 → 执行命令） | `packages/app/octoapp/pages/make/utils/critic-launch.ts` |
+| 接线、恢复评审会话 | `packages/app/octoapp/pages/make/index.tsx`（`criticLauncher`、`restoreCriticSessionsFor`） |
 | 评审卡片 | `packages/app/octoapp/pages/make/components/critic-review-card.tsx` |
 | skill 作为命令注入 SKILL.md | `packages/opencode/src/command/index.ts`、`packages/opencode/src/session/prompt.ts` |
 | skill 的加载与命名 | `packages/opencode/src/skill/index.ts` |
@@ -151,4 +155,5 @@
 | 2026-12-10 | v1：改为「宿主说明与通信协议」。删去四文件契约（skill 现状一项都没有，不作为前置要求）；具体格式下放到各特性 spec |
 | 2026-12-11 | v1.1：按内网实测更新——路由会派给 `octo_design` 或 `octo_code`（§2.1）；执行代理可派 `critic_batch`，子代理看不到 SKILL.md（§2.3）；SPEC-DES-012 的 skill 侧前提（§3、§5） |
 | 2026-12-15 | v1.2：更正 §2.1——命令名也可以是 skill 文件夹名（服务端注册了别名），`name` 与按钮名不一致不影响触发；文件夹名需保持 `DMG预审` |
+| 2026-12-17 | v1.4：按 SPEC-DES-013 v1.5 修正——`[Artifact Folder]` 改为本次评审的报告目录 `<快照文件夹>/report`，不再给当前对话的产物目录与产物列表（§2.2、§2.5）；`doom_loop` 关闭（§2.3）；只有正常结束才显示「完成」（§2.4）；§7 发起编排移到 `critic-launch.ts` |
 | 2026-12-17 | v1.3：按 SPEC-DES-013 实现重写 §2——评审由 `octo_critic` 在独立子会话执行、与对话并行；页面先拍快照到 `.critic/<页面名>-<时间>/`，命令参数指向快照；文件工具只能写 `.critic/`；`question` 不可用；回复最后一句显示在评审卡片上。§3、§5、§7 同步 |

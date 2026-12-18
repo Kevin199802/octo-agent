@@ -22,7 +22,7 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 | 顺序 | 特性 | 对用户的变化 | Agent 侧 | skill 侧 | 状态 |
 |---|---|---|---|---|---|
 | 1 | [SPEC-DES-012](deep-review-subagent.md) 深评派子代理 | 深评更快、更稳 | [S] | 需 `fix1209g` 及以后；`report.md` 一处措辞待修 | 已合入（PR #1248，1.20.1 暂定） |
-| 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照；不占生成上下文 | [M] | 无 | v1.4 已实现（UXAI Draft PR #1291），验证中 |
+| 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照、每次结果单独存放；不占生成上下文 | [M] | 无 | v1.5 已实现（UXAI Draft PR #1291），内网验证中 |
 | 3 | [SPEC-DES-014](report-to-composer.md) 一键修改放进输入框 | 报告里点一下，修改指令进输入框，发送即改 | [S] | [S] | 草案 v1 |
 
 ## 后续需求（未排期）
@@ -58,6 +58,9 @@ critic 各特性在外网（开发者 Mac）做界面验证时共用这套环境
 - 开发版启动时会打开 Chrome 远程调试端口 9222（`packages/desktop/src/main/index.ts`），可以用 Playwright 的 `chromium.connectOverCDP("http://127.0.0.1:9222")` 连上 Design 页，执行点击、截图、在页面里跑 JS。`playwright-core` 直接用 DMG skill 自带的那份，不用另装。
 - 操作要点：「评估」在结果区较窄时只显示图标，用 `button.octo-action-btn` 加文字「评估」定位；隐藏 tab 的操作栏里也有同名按钮（宽度为 0），要取可见的那个；评审卡片带 `data-critic-session` 属性，可以直接读它的文字判断状态。
 - 点「评估」前确认结果区当前激活的是被评审的页面 tab：评审报告本身也是 HTML tab，重启后恢复的激活 tab 可能就是报告。
+- 切换结果区 tab 要用 Playwright 的真实点击（`locator.click()`），在页面里对 tab 文字元素调 `element.click()` 不会切换；按坐标筛选元素时注意截图是 2 倍像素，`boundingBox()` 返回的是 CSS 像素。
+- 需要改 skill 文件夹名时（如测发起失败），驱动脚本里 `playwright-core` 的路径要跟着改（它取自 skill 文件夹）。
+- 本机模型账号余额不足时，评审会中途以 `Insufficient Balance` 失败，回归前先确认余额。
 
 ## 工作方式
 
