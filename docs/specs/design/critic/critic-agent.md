@@ -1,6 +1,6 @@
 # SPEC-DES-013 — Critic Agent：「DMG预审」按钮直接触发评审
 
-> 状态：v1.5 已实现，内网验证通过并合入 dev（2026-12-21，`9cd932c09`；UXAI PR [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)，分支 `feat/critic-agent`；内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复待内网验证（UXAI PR [#1313](https://github.com/MyHeavenDyf/UXAI/pull/1313)，分支 `fix/critic-card-loading`）· 规模 [M] · 领域 agents/design
+> 状态：v1.5 已实现，内网验证通过并合入 dev（2026-12-21，`9cd932c09`；UXAI PR [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)，分支 `feat/critic-agent`；内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复已合入 dev（2026-12-21，`7edc3df71`；UXAI PR [#1313](https://github.com/MyHeavenDyf/UXAI/pull/1313)；同为 1.22.1）· 规模 [M] · 领域 agents/design
 >
 > 分工：**Agent 侧全部；skill 侧零改动**
 >
@@ -213,7 +213,7 @@ UXAI：
 - T10 通过：评审进行约 1 分钟后结束应用进程，重启后卡片为「未完成 / 评审已中断」，「重新评审」可点。
 - 观察到：中断的卡片里，最后一步的深评子任务卡片停在「运行中」（这一步没有收尾，与主对话被中断时的显示方式相同，不影响卡片状态）。本机 DeepSeek 不能看图，深评批次读图失败后由 `octo_critic` 补审，属于模型限制。
 
-v1.6 评审卡片加载状态（2026-12-21，UXAI PR #1313，分支 `fix/critic-card-loading`）：critic-review 22 个、critic-launch 9 个用例通过；make 与 utils 目录全部用例除 `persist-desktop-debounce.test.ts` 原有的 3 个失败外通过，类型检查通过。外网界面验证（dev 版应用，已有 9 张评审卡片的对话，脚本经 CDP 拦截评审会话的消息请求）：
+v1.6 评审卡片加载状态（2026-12-21，UXAI PR #1313，合入 `7edc3df71`；内网按 T1、T5、T11 验证通过）：critic-review 22 个、critic-launch 9 个用例通过；make 与 utils 目录全部用例除 `persist-desktop-debounce.test.ts` 原有的 3 个失败外通过，类型检查通过。外网界面验证（dev 版应用，已有 9 张评审卡片的对话，脚本经 CDP 拦截评审会话的消息请求）：
 
 - 请求延迟 4 秒：打开对话 0.1 秒内 9 张卡片全部出现，均为「加载中 / 正在加载评审记录…」、不显示评审过程；约 4.1 秒后变为各自的实际状态（完成、已中止、评审已中断、评审未能开始、`Insufficient Balance`），与改动前一致。
 - 请求失败：约 1.6 秒后（sync 层自带重试之后）全部变为「加载失败 / 评审记录加载失败，请重试。」并带「重试」，日志 `restore-sync-failed` 每张一条；放行请求后点其中一张的「重试」，0.2 秒后变为「完成」并显示评审过程，其余仍为「加载失败」。
