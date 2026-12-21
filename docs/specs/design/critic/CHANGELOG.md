@@ -8,18 +8,18 @@
 
 ---
 
-## Octo 版本待定 · SPEC-DES-013 「DMG预审」直接触发 Critic Agent、与对话并行
+## Octo 1.22.1 · SPEC-DES-013 「DMG预审」直接触发 Critic Agent、与对话并行
 
-> 群通知（草稿）：DMG预审改为独立评审——点了就开始，评审期间可以继续在对话里改页面；评审的是点击那一刻的页面副本，每次评审的结果单独存放。
+> 群通知：Octo 1.22.1 起，DMG预审改为独立评审——点了就开始，评审期间可以继续在对话里改页面；评审的是点击那一刻的页面副本，每次评审的结果单独存放。
 
 | 项 | 内容 |
 |---|---|
-| 状态 | Draft PR 已提（2026-12-17）；独立 review 后修正（spec v1.5），外网回归已跑，内网验证进行中 |
+| 状态 | 已合入 dev（2026-12-21） |
 | spec | [critic-agent.md](critic-agent.md) |
-| PR | UXAI [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)（Draft），分支 `feat/critic-agent` |
-| 代码提交 | `ceec36a41` 新增 octo_critic 评审代理、深评派发权限移交<br>`5edff616b` 「DMG预审」直接发起独立评审（快照 + 评审卡片）<br>`1f5ca17a5` 回退、清理、分支跳过独立评审会话（review 修正）<br>`536f019c8` 评审卡片按会话锚定、报告单独存放、只禁 DMG预审（review 修正） |
+| PR | UXAI [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)（2026-12-21 内网验证通过并合入），分支 `feat/critic-agent` |
+| 代码提交 | 合入提交 `9cd932c09`（dev），包含：<br>`ceec36a41` 新增 octo_critic 评审代理、深评派发权限移交<br>`5edff616b` 「DMG预审」直接发起独立评审（快照 + 评审卡片）<br>`1f5ca17a5` 回退、清理、分支跳过独立评审会话（review 修正）<br>`536f019c8` 评审卡片按会话锚定、报告单独存放、只禁 DMG预审（review 修正）<br>`5d957f004` 合并最新 dev 并解决冲突（分支截止线改用 dev 的时间元组；评审卡片适配渐进挂载） |
 | 依赖的 skill 版本 | 不改 skill；深评分批仍需 DMG预审 `fix1209g` 及以后（同 SPEC-DES-012）。skill 文件夹名须保持 `DMG预审` |
-| 内网版本 | 待定 |
+| 内网版本 | 1.22.1（暂定，以正式发版为准） |
 
 **对用户的变化**
 
