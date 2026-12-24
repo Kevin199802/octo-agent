@@ -38,7 +38,7 @@
 - **为什么是 primary**：前端对 critic 自己的会话执行 `session.command`（§3.3）。subagent 模式的代理会被 `session.command` 转成 subtask（`prompt.ts` 的 `isSubtask`），SKILL.md 就不在 critic 自己的会话里执行了。`hidden` 不出现在用户可选的代理列表；primary 不进任何代理的 `task` 派发候选；有 `parentID` 且 `hidden`，也不注入跨会话记忆。
 - **权限**：**黑名单写法**（在 defaults 上只关不该用的）。原因见 SPEC-DES-012 §3.1：白名单会连带关掉内网工具按需加载用的 `search_tools` / `execute_tool` 和兜底的 `invalid`。
   - 可用：`read` / `glob` / `grep` / `bash` / `skill`（`skill` 不能关：`session.command` 注入 skill 模板前会检查它）；
-  - `edit`（`write` / `edit` / `apply_patch` 共用）：`{"*": "deny", "**/.critic/**": "allow", ".critic/**": "allow"}`。**评审与对话并行，原页面可能正被生成代理修改**，critic 用文件工具只能写评审输出目录，在文件工具层面保证不改原页面（与原页面同目录的快照副本 `.critic-*` 由前端拷贝，同样不可写）。skill 的脚本（快检、出报告）经 `bash` 写文件，不受此限，原页面不被改动靠提示词约束；
+  - `edit`（`write` / `edit` / `apply_patch` 共用）：`{"*": "deny", "**/.critic/**": "allow", ".critic/**": "allow"}`。**评审与对话并行，原页面可能正被生成代理修改**，critic 用文件工具只能写评审输出目录，在文件工具层面保证不改原页面（与原页面同目录的快照副本 `.critic-*` 由前端拷贝，同样不可写）。skill 的脚本（快检、出报告）经 `bash` 写文件，不受此限，原页面不被改动靠提示词约束。用户在同一工作区的其他写文件询问上点过「始终允许」后，这条限制会失效（到服务重启为止），同样只剩提示词约束，见 [README「后续需求」](README.md)；
   - `task`：`{"*": "deny", "critic_batch": "allow"}`；
   - 关掉：`question`（并行时没人盯着回答）、`doom_loop`（defaults 是 `ask`：连续 3 次相同调用时的询问会经父子树进主对话的权限框并锁住输入框，用户不在本对话时评审一直挂起；关掉后由模型换做法）、`todowrite`、`webfetch`、`websearch`、`lsp`、`plan_exit`、生图工具。
 - **提示词**只写流程，不写评审知识：按注入的 skill 执行评审；skill 要求分批交给子代理时派 `critic_batch`，每批一个、同一条回复里一次发出；子代理返回后以结果文件 `deep/deep-<N>.json` 判断这一批是否完成，文件在且是 JSON 数组就不重派、不续派（v1.7.1）；只在评审目录内写文件，不修改被评审的页面；按 skill 要求交付报告（`<artifact type="text/link">` 声明）；最后一句写评审结论（如问题条数）。
@@ -66,7 +66,7 @@ spike（2026-12-16，源码起 server + curl，用 `general` 代替 `octo_critic
 | 4 主对话上下文无 SKILL.md | 同上 |
 | 5 停止能中止评审 | 卡片上的「停止」中止 critic 会话；**主对话不再忙碌**（原判据「评审期间主对话忙碌」随并行决策取消） |
 
-代价：主对话的 `octo_make` 不知道评审结论，用户说「按评审改」时它没有上下文。主要修改路径是 [SPEC-DES-014](report-to-composer.md) 的一键修改（修改指令直接放进输入框），本 spec 不做结论回灌。
+代价：主对话的 `octo_make` 不知道评审结论，用户说「按评审改」时它没有上下文。主要修改路径是 [SPEC-DES-014](report-fix.md) （在报告里勾选问题，在独立的修改会话里改），本 spec 不做结论回灌。
 
 ### 3.3 发起评审
 

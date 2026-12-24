@@ -91,20 +91,53 @@
 | 产物卡片展示 HTML 报告 | 已有 | §2.5 |
 | 深评派子代理并行 | 已有 | SPEC-DES-012；SKILL.md 第 3 步「支持子代理时 4 批同时发出」即会生效。前提：skill 为 `fix1209g` 及以后（生成 `deep-batches/`），且快检摘要不再把深评指向整包（见该 spec §2） |
 | 评审由 `octo_critic` 直接执行，不经路由；与对话并行；评审对象为快照 | 已有 | SPEC-DES-013；skill 不用改（§2） |
-| 报告把修改指令放进对话输入框 | 计划中 | SPEC-DES-014；skill 需配合改报告按钮 |
+| 报告里勾选问题，在修改稿上修改，用户选择是否采用 | 草案（待实现） | SPEC-DES-014（Agent 侧）、SPEC-DES-015（报告侧）；消息格式见 §4 |
 
 ---
 
 ## 4. 报告页面与宿主的消息
 
-报告页面通过 `window.parent.postMessage` 与宿主通信。**只有本节列出的消息宿主会处理**，其他消息会被忽略。
+报告页面通过 `window.parent.postMessage` 与宿主通信，宿主的回执发回同一个 iframe。**只有本节列出的消息宿主会处理**，其他消息会被忽略。宿主只处理当前预览 iframe 发来的消息。
 
-| 消息 | 方向 | 用途 | 定义 |
-|---|---|---|---|
-| `od:critic-compose` | 报告 → 宿主 | 把一段文字放进对话输入框（不自动发送） | SPEC-DES-014 §3 |
-| `od:critic-compose-ack` | 宿主 → 报告 | 回执：是否已放入 | SPEC-DES-014 §3 |
+| 消息 | 方向 | 用途 |
+|---|---|---|
+| `od:critic-hello` | 报告 → 宿主 | 报告加载后询问宿主：你是不是 Octo、这份报告支持哪些功能 |
+| `od:critic-hello-ack` | 宿主 → 报告 | 回复支持的功能；收不到就说明不在 Octo 里或宿主版本较旧，报告保持原样 |
+| `od:critic-fix` | 报告 → 宿主 | 请求修改选中的问题（SPEC-DES-014 / 015） |
+| `od:critic-fix-ack` | 宿主 → 报告 | 修改请求的回执，一次请求可能回两次 |
 
-报告在约 1 秒内没收到回执，就说明不在 Octo 里或宿主版本较旧，应退回到原有做法（如复制到剪贴板）。
+格式（v1）：
+
+```js
+// 报告 → 宿主
+{ type: "od:critic-hello", version: 1, multiPage: false }
+
+// 宿主 → 报告：可能晚到，也可能多次，以最后一次为准。
+// features 不含 "fix" 表示现在不能修改，message 是给用户看的原因（可能没有）
+{ type: "od:critic-hello-ack", version: 1, features: ["fix"], message?: "评审完成后可以在这里选择问题修改" }
+
+// 报告 → 宿主
+{
+  type: "od:critic-fix", version: 1,
+  requestId: "<报告生成的随机串>",
+  items: [ { id: "<问题 id>", no: 3, severity: "P1", group: "direct", title: "<问题标题>" } ],
+  instructions: "<用「复制全部」的拼装函数、只拼选中条目得到的修改指令全文>"
+}
+
+// 宿主 → 报告：先回 received（等用户在 Octo 里确认），再回 started / cancelled / rejected；也可能直接 rejected
+{
+  type: "od:critic-fix-ack", version: 1, requestId: "<原样带回>",
+  status: "received" | "started" | "cancelled" | "rejected",
+  reason?: "busy" | "no-source" | "unsupported" | "failed",
+  message?: "给用户看的一句话，报告有就直接显示"
+}
+```
+
+- **能不能修改由宿主判断**，报告只按回复显示或隐藏，不自己判断。
+- 消息里不带页面路径：宿主按报告文件的位置自己找原页面。因此报告必须用 `text/link` 声明（§2.5）。
+- `od:critic-fix` 发出后 3 秒内一条回执都没有，说明没连上宿主，报告提示用户改用复制。
+- 两边都把消息里的文字按纯文本显示。
+- 以后新增字段只做加法，`version` 不变，不认识的字段忽略；删字段或改含义时 `version` 加 1。
 
 ---
 
@@ -116,7 +149,7 @@
 |---|---|---|---|
 | [SPEC-DES-012](deep-review-subagent.md) | 深评按批次派子代理 | 新增子代理、放开派发 | 不改逻辑；需 `fix1209g` 及以后，`report.md` 一处措辞待修 |
 | [SPEC-DES-013](critic-agent.md) | 按钮直接触发 `octo_critic`，与对话并行 | 新增 agent、页面快照、前端接线与评审卡片 | 无 |
-| [SPEC-DES-014](report-to-composer.md) | 报告「一键修改」放进输入框 | 接收消息、回执 | 报告按钮改发这条消息 |
+| [SPEC-DES-014](report-fix.md) / [SPEC-DES-015](report-fix-skill.md) | 报告里勾选问题，在修改稿上修改 | 消息处理、确认框、修改稿、独立修改会话、修改卡片、采用 / 放弃 | 打招呼、勾选、发送选中项的修改指令、处理回执 |
 
 ---
 
@@ -157,4 +190,6 @@
 | 2026-12-15 | v1.2：更正 §2.1——命令名也可以是 skill 文件夹名（服务端注册了别名），`name` 与按钮名不一致不影响触发；文件夹名需保持 `DMG预审` |
 | 2026-12-17 | v1.4：按 SPEC-DES-013 v1.5 修正——`[Artifact Folder]` 改为本次评审的报告目录 `<快照文件夹>/report`，不再给当前对话的产物目录与产物列表（§2.2、§2.5）；`doom_loop` 关闭（§2.3）；只有正常结束才显示「完成」（§2.4）；§7 发起编排移到 `critic-launch.ts` |
 | 2026-12-17 | v1.3：按 SPEC-DES-013 实现重写 §2——评审由 `octo_critic` 在独立子会话执行、与对话并行；页面先拍快照到 `.critic/<页面名>-<时间>/`，命令参数指向快照；文件工具只能写 `.critic/`；`question` 不可用；回复最后一句显示在评审卡片上。§3、§5、§7 同步 |
+| 2026-12-22 | §3、§4、§5 按 SPEC-DES-014 v2 / SPEC-DES-015 更新：「放进输入框」作废，改为报告勾选问题、在修改稿上修改；§4 登记 `od:critic-hello` / `od:critic-fix` 两组消息的 v1 格式 |
 | 2026-12-24 | v1.5：按 SPEC-DES-013 v1.7 更新快照位置（与原页面同目录，只拷 HTML）与输出目录（§2.1–§2.3）；更正 §2.4——评审进行中，已声明的报告只显示占位卡片、点不开；结论示例改为只写问题条数；§3 的 012、013 状态改为已有 |
+| 2026-12-24 | §4 按 SPEC-DES-014 v3 / SPEC-DES-015 v2 更新：`od:critic-hello` 加 `multiPage`；两种回执加 `message`；`reason` 加 `failed`；`od:critic-hello-ack` 可晚到、可多次 |

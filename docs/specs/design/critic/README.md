@@ -12,8 +12,9 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 | [contract.md](contract.md) | SPEC-DES-011 | Octo 宿主说明与通信协议，给 skill 作者及其 AI |
 | [deep-review-subagent.md](deep-review-subagent.md) | SPEC-DES-012 | 深评按批次派子代理 |
 | [critic-agent.md](critic-agent.md) | SPEC-DES-013 | 「DMG预审」按钮直接触发 Critic Agent |
-| [report-to-composer.md](report-to-composer.md) | SPEC-DES-014 | 报告「一键修改」把修改指令放进对话输入框 |
-| [CHANGELOG.md](CHANGELOG.md) | — | Agent 侧版本日志：每次改动的提交、对用户的变化、依赖的 skill 版本、内网版本 |
+| [report-fix.md](report-fix.md) | SPEC-DES-014 | 报告里勾选问题、在修改稿上修改（Agent 侧） |
+| [report-fix-skill.md](report-fix-skill.md) | SPEC-DES-015 | 报告里勾选问题、发起修改（skill 侧，给设计同事） |
+| [CHANGELOG.md](CHANGELOG.md) | — | Agent 侧版本日志：每次改动的提交、对用户的变化、依赖的 skill 版本、内网版本；顶部「阶段总览」用于对外汇报 |
 
 ## 特性与分工
 
@@ -23,12 +24,17 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 |---|---|---|---|---|---|
 | 1 | [SPEC-DES-012](deep-review-subagent.md) 深评派子代理 | 深评更快、更稳 | [S] | 需 `fix1209g` 及以后；`report.md` 一处措辞待修 | 已合入（PR #1248，1.20.1 暂定） |
 | 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照、每次结果单独存放；不占生成上下文 | [M] | 无 | v1.5 已合入 dev（2026-12-21，UXAI PR #1291，`9cd932c09`，内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复已合入（UXAI PR #1313，`7edc3df71`，同为 1.22.1）；v1.7 快照与原页面同目录（修复设计系统页面评审截图空白）已合入（UXAI PR #1319，`e60d723e7`）；v1.7.1 深评续派前先核对结果文件已合入（2026-12-22，UXAI PR #1329，`c4cedb8ab`），T13 观察结果待补 |
-| 3 | [SPEC-DES-014](report-to-composer.md) 一键修改放进输入框 | 报告里点一下，修改指令进输入框，发送即改 | [S] | [S] | 草案 v1 |
+| 3 | [SPEC-DES-014](report-fix.md) / [SPEC-DES-015](report-fix-skill.md) 勾选问题、在修改稿上修改 | 报告里勾选要改的问题，确认后 AI 在修改稿上一次改完；对照修改前后，由用户选择采用或放弃 | [M] | [S] | 草案（014 v3 / 015 v2，2026-12-24 合入独立 review 意见），待实现；015 待设计同事确认 |
 
 ## 后续需求（未排期）
 
+这里只记「要解决什么、大致怎么做、已知的坑」，做的时候再按当时的代码起 spec。
+
 | 需求 | 现状 | 做法 | 来源 |
 |---|---|---|---|
+| **评审进行中就能打开初版报告** | skill 快检后会先出一版初版报告（标称单页 1–2 分钟），深评完成后覆盖为完整版；但评审进行中，报告在卡片里只是「生成中」的占位，点不开（`insight-turn.tsx` 的 `stableStreamingCards`），用户要等深评全部结束（内网单批可达 1 小时以上） | [S]，只改 Agent 侧，不依赖 skill 发版：评审卡片在进行中也能打开已声明的报告，标明「初版，深评进行中」；`octo_critic` 提示词写明快检后先交付初版。做之前核实：报告由脚本经 `bash` 覆盖后，已打开的 tab 会不会刷新到完整版（与 SPEC-DES-014 §4.1 第 3 条是同一处）；评审被停止或中断时，初版是否仍可打开（现在中止后不出报告卡片） | 设计同事 known-gaps §1.4；2026-12-24 规划 |
+| **「始终允许」不再放开明确禁止的操作** | 用户在任一写文件询问上点过「始终允许」后，到服务重启前，这条允许会盖过本工作区其他会话里明确写的「拒绝」。`octo_critic`、`critic_batch`、`octo_critic_fix`（SPEC-DES-014）的写文件限制随之失效，原页面只靠提示词保护 | 看用户反馈再做。改 `packages/opencode/src/permission/index.ts` 的 `ask`：先只用代理和会话自己的规则判断，结果是「拒绝」就直接拒绝；原本会询问的操作不受影响。改的是上游核心文件，单独提 PR；代码和单测要点见 [report-fix-review.md](report-fix-review.md) §1.2 | SPEC-DES-014 独立 review（2026-12-24）；决定暂缓 |
+| **勾选修改支持原型页、组件页** | 这类页面的内容在 `data.js` / `a2ui-data` 里，第一版只拷 HTML，改不到（SPEC-DES-014 §4.2） | 把关联文件一起做成修改稿；只改 Agent 侧，skill 不用改 | SPEC-DES-014 独立 review（2026-12-24） |
 | 点开深评子任务卡片，查看每批的具体思考和工具调用过程 | 卡片只显示标题和状态，点不开：深评子任务是评审会话（SPEC-DES-013 起为 `octo_critic` 独立子会话）派出的下一层，前端不加载其内容 | 前端在点开深评卡片时按需加载该子会话内容，渲染在评审卡片内（`critic-review-card.tsx` 的 `onChildSession` 目前为空操作）。SPEC-DES-013 没有改子会话白名单（critic 会话单独成集合），本需求单独做 | [SPEC-DES-012](deep-review-subagent.md) §3.3 内网验证结论（2026-12-15） |
 
 ## 外网验证环境（本机）
@@ -66,3 +72,4 @@ critic 各特性在外网（开发者 Mac）做界面验证时共用这套环境
 
 - 规划与 spec 在一个长期对话里维护；每个特性在新对话里实现；review 再开独立对话。
 - 实现与 review 的结论回填到对应 spec 的状态和变更记录。
+- 需求立项、合入、发布或拿到效果数据后，更新 [CHANGELOG.md](CHANGELOG.md) 顶部的「阶段总览」，对外汇报统一从那里取，不管改动是在哪个对话里做的。
