@@ -1,6 +1,6 @@
 # SPEC-DES-015 — DMG 报告勾选问题、发起修改（skill 侧）
 
-> 状态：v2.1 已实现（2026-12-24，skill 仓库分支 `feat/octo-report-fix`，提交 `2002a3c`，版本 1.1.0，未提 PR），待设计同事检视 · 规模 [S] · 领域 skill/design
+> 状态：v2.1 已实现（2026-12-24，skill 仓库分支 `feat/octo-report-fix`，提交 `2002a3c`，版本 1.1.0，PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9)，未合入），待设计同事检视 · 规模 [S] · 领域 skill/design
 >
 > 读者：DMG skill 作者（设计同事）及其 AI
 >
