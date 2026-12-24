@@ -1,6 +1,6 @@
 # SPEC-DES-015 — DMG 报告勾选问题、发起修改（skill 侧）
 
-> 状态：草案 v2（2026-12-24），已合入独立 review 意见，待设计同事确认 · 规模 [S] · 领域 skill/design
+> 状态：v2.1 已实现（2026-12-24，skill 仓库分支 `feat/octo-report-fix`，提交 `2002a3c`，版本 1.1.0，未提 PR），待设计同事检视 · 规模 [S] · 领域 skill/design
 >
 > 读者：DMG skill 作者（设计同事）及其 AI
 >
@@ -45,7 +45,7 @@
   | 整页梳理（不进一键修复）（`skip`） | 没有 |
   | 没有分组信息（旧数据）、已剔除的误报 | 没有 |
 
-- 清单上方提供「全选」「全不选」，显示「已选 N 项」。
+- 清单上方提供「全选」「全不选」，显示「已选 N 项」。一条可勾选的都没有时，这些和「修改选中的 N 项」都不显示。
 - 勾选框要阻止点击冒泡：点卡片会触发截图聚焦放大。
 - 勾选状态只在本次打开期间有效，不需要保存。
 
@@ -82,6 +82,8 @@ Octo 对一次请求可能回执两次（`requestId` 与请求一致，不一致
 <artifact type="text/link"><报告文件的绝对路径></artifact>
 ```
 
+第 5 步 A 里「`--out-dir` 指向会话的 `outputs/` 目录」与后文的 `[Artifact Folder]` 矛盾，一起改为 `[Artifact Folder]`（没给时才用 `outputs/`）：报告不在评审目录里，Octo 同样找不到原页面。
+
 **这是本功能的前提**：Octo 按报告文件的位置找原页面，照现在的写法输出整份 HTML 时，打开的不是评审目录里的那个文件，勾选不会出现。Octo 的评审代理提示词已经要求用 `text/link`，SKILL.md 不改就是两份互相矛盾的要求。
 
 ## 3. 涉及文件（`dmg-skill-v2.4/`）
@@ -96,7 +98,7 @@ Octo 对一次请求可能回执两次（`requestId` 与请求一致，不一致
 | `SKILL.md`、`README.md` | 产物声明（§2.5） | 5 |
 | `VERSION`、`CHANGES-v2.4.md` | 涨一个次版本号（新增功能），写变更 | 10 |
 | `report-template.html`、`MANIFEST.json` | 用 `make-template.mjs`、`make-manifest.mjs` 重新生成，不手改 | — |
-| `dmg-review-docs/` | 按该目录的约定：`CHANGELOG.md` 加一条、单独写一份本次 spec，同步 `report-page.md`、`known-gaps-with-octo.md` | — |
+| `dmg-review-docs/` | 按该目录的约定：`CHANGELOG.md` 加一条、单独写一份本次 spec，同步 `README.md`、`report-page.md`、`report-schema.md`、`known-gaps-with-octo.md` | — |
 
 - **单独放新文件**：与设计同事对 `report.js` 的修改基本不重叠。每次都会冲突的只有 `VERSION` 和 `MANIFEST.json`，重新生成即可。
 - **`MANIFEST.json` 最后生成**：它记录每个文件的校验值，漏了这一步，自检会报文件不符。
@@ -123,9 +125,12 @@ Octo 对一次请求可能回执两次（`requestId` 与请求一致，不一致
 
 S1、S3–S8 可以在 skill 仓库内完成，不依赖 Octo。
 
+结果（2026-12-24，1.1.0）：S1–S8 通过。`qa-report.mjs` 在单页样例报告上 67/67（改动前 56 项，新增 11 项），`selftest.mjs` 通过，文字对比度检查 0 处不达标；S7 的多页报告单独用假宿主页面核对，因为 `qa-report.mjs` 在两页的合并报告上会报错退出，改动前的版本也一样，不是本次引入的。S2 在开发版应用里验证，见 SPEC-DES-014 §7。
+
 ## 6. 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-12-22 | 草案 v1 |
 | 2026-12-24 | v2：合入独立 review 意见——能否修改全部由 Octo 判断，报告只按回复显示；回执带 `message` 时直接显示；删去「筛选范围」（筛选条已去掉）；写全勾选条件与字段名；代码集中到新文件 `octo-fix.js`；补 SKILL.md 产物声明（§2.5）与发版步骤 |
+| 2026-12-24 | v2.1：已实现。补「没有可勾选的问题时不显示」（§2.2）、`--out-dir` 说法统一（§2.5）、同步的文档（§3）；补验证结果（§5） |
