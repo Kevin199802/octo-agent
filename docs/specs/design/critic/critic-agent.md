@@ -1,6 +1,6 @@
 # SPEC-DES-013 — Critic Agent：「DMG预审」按钮直接触发评审
 
-> 状态：v1.5 已实现，内网验证通过并合入 dev（2026-12-21，`9cd932c09`；UXAI PR [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)，分支 `feat/critic-agent`；内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复已合入 dev（2026-12-21，`7edc3df71`；UXAI PR [#1313](https://github.com/MyHeavenDyf/UXAI/pull/1313)；同为 1.22.1）；v1.7 快照改为与原页面同目录（修复引用页面目录之外共享资源的页面评审截图空白），已合入 dev（2026-12-22，UXAI PR [#1319](https://github.com/MyHeavenDyf/UXAI/pull/1319)，`de4235b39`，合并提交 `e60d723e7`；测试同学内网验证截图不再空白、不再重派整轮深评）；v1.7.1 深评续派前先核对结果文件，UXAI PR [#1329](https://github.com/MyHeavenDyf/UXAI/pull/1329)（分支 `fix/critic-skip-written-batch`），待测试验证 · 规模 [M] · 领域 agents/design
+> 状态：v1.5 已实现，内网验证通过并合入 dev（2026-12-21，`9cd932c09`；UXAI PR [#1291](https://github.com/MyHeavenDyf/UXAI/pull/1291)，分支 `feat/critic-agent`；内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复已合入 dev（2026-12-21，`7edc3df71`；UXAI PR [#1313](https://github.com/MyHeavenDyf/UXAI/pull/1313)；同为 1.22.1）；v1.7 快照改为与原页面同目录（修复引用页面目录之外共享资源的页面评审截图空白），已合入 dev（2026-12-22，UXAI PR [#1319](https://github.com/MyHeavenDyf/UXAI/pull/1319)，`de4235b39`，合并提交 `e60d723e7`；测试同学内网验证截图不再空白、不再重派整轮深评）；v1.7.1 深评续派前先核对结果文件，UXAI PR [#1329](https://github.com/MyHeavenDyf/UXAI/pull/1329)（分支 `fix/critic-skip-written-batch`），已合入 dev（2026-12-22，`c4cedb8ab`），T13 观察结果待补 · 规模 [M] · 领域 agents/design
 >
 > 分工：**Agent 侧全部；skill 侧零改动**
 >
