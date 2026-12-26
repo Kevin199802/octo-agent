@@ -1,6 +1,6 @@
 # SPEC-DES-014 — DMG 报告勾选问题、在修改稿上修改（Agent 侧）
 
-> 状态：v3.2 已实现（2026-12-24，UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349)，分支 `feat/critic-report-fix`，提交 `039f6de7f`、`a4f1d506c`，未合入），代码 review 已完成，待内网验证；v1「把修改指令放进输入框」作废 · 规模 [M] · 领域 agents/design
+> 状态：v3.2 已实现（2026-12-24，UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349)，分支 `feat/critic-report-fix`，提交 `039f6de7f`、`a4f1d506c`），2026-12-26 已合入 dev（`c2d706492`），待内网验证（N1、N2 与 Windows）；v1「把修改指令放进输入框」作废 · 规模 [M] · 领域 agents/design
 >
 > 分工：本 spec 只写 **Agent 侧**。报告里的勾选与发送是 skill 侧，见 [SPEC-DES-015](report-fix-skill.md)；两边之间的消息格式登记在 [SPEC-DES-011 §4](contract.md)
 >
