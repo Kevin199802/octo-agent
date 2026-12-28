@@ -24,7 +24,7 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 |---|---|---|---|---|---|
 | 1 | [SPEC-DES-012](deep-review-subagent.md) 深评派子代理 | 深评更快、更稳 | [S] | 需 `fix1209g` 及以后；`report.md` 一处措辞待修 | 已合入（PR #1248，1.20.1 暂定） |
 | 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照、每次结果单独存放；不占生成上下文 | [M] | 无 | v1.5 已合入 dev（2026-12-21，UXAI PR #1291，`9cd932c09`，内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复已合入（UXAI PR #1313，`7edc3df71`，同为 1.22.1）；v1.7 快照与原页面同目录（修复设计系统页面评审截图空白）已合入（UXAI PR #1319，`e60d723e7`）；v1.7.1 深评续派前先核对结果文件已合入（2026-12-22，UXAI PR #1329，`c4cedb8ab`），T13 观察结果待补 |
-| 3 | [SPEC-DES-014](report-fix.md) / [SPEC-DES-015](report-fix-skill.md) 勾选问题、在修改稿上修改 | 报告里勾选要改的问题，确认后 AI 在修改稿上一次改完；对照修改前后，由用户选择采用或放弃 | [M] | [S] | 已实现（014 v3.2 / 015 v2.1，2026-12-24）：Agent 侧 UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349) 已合入 dev（2026-12-26，`c2d706492`），待内网验证；skill 侧 PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9) 已合入（2026-12-24，当前 1.1.1） |
+| 3 | [SPEC-DES-014](report-fix.md) / [SPEC-DES-015](report-fix-skill.md) 勾选问题、在修改稿上修改 | 报告里勾选要改的问题，确认后 AI 在修改稿上一次改完；对照修改前后，由用户选择采用或放弃 | [M] | [S] | 已实现（014 v3.2 / 015 v2.1，2026-12-24）：Agent 侧 UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349) 已合入 dev（2026-12-26，`c2d706492`），内网已走通（2026-12-28 确认）；skill 侧 PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9) 已合入（2026-12-24，当前 1.1.1） |
 
 ## 后续需求（未排期）
 
