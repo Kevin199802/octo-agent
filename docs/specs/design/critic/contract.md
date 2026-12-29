@@ -105,6 +105,8 @@
 | `od:critic-hello-ack` | 宿主 → 报告 | 回复支持的功能；收不到就说明不在 Octo 里或宿主版本较旧，报告保持原样 |
 | `od:critic-fix` | 报告 → 宿主 | 请求修改选中的问题（SPEC-DES-014 / 015） |
 | `od:critic-fix-ack` | 宿主 → 报告 | 修改请求的回执，一次请求可能回两次 |
+| `od:critic-fix-focus` | 报告 → 宿主 | **v4，Octo 待实现**：定位到左侧的修改卡片 |
+| `od:critic-re-review` | 报告 → 宿主 | **v4，Octo 待实现**：对原页面重新评审 |
 
 格式（v1）：
 
@@ -132,6 +134,26 @@
   message?: "给用户看的一句话，报告有就直接显示"
 }
 ```
+
+v4 新增（SPEC-DES-014 §10，2026-12-29 定稿）。`lock` 和两条新消息 skill 1.2.4 已支持，Octo 待实现；`choices` 两边都待实现：
+
+```js
+// od:critic-hello-ack 加 lock。有 lock 时 features 不含 "fix"；没有 lock 时按原规则
+{ type: "od:critic-hello-ack", version: 1, features: [], lock?: "modifying" | "pending" | "stale", message?: "…" }
+
+// od:critic-fix 的 items 加 choices：这一条有几种做法可选时才带，每个问题至少 2 个选项，第一个是默认做法
+items: [ { id, no, severity, group, title, choices?: [ { question: "<要选什么>", options: ["<做法一>", "<做法二>"] } ] } ]
+
+// 报告 → 宿主：提示条上的按钮，没有回执
+{ type: "od:critic-fix-focus", version: 1, lock: "modifying" | "pending" }
+{ type: "od:critic-re-review", version: 1 }
+```
+
+| `lock` | 含义 | 什么时候解除 |
+|---|---|---|
+| `modifying` | 这个页面正在修改 | 修改完成变为 `pending`；失败、停止、没有改动时解除 |
+| `pending` | 修改完成，等用户决定是否采用 | 保留修改前：解除；采用：变为 `stale` |
+| `stale` | 已采用修改，这份报告对应的是旧页面 | 不解除，重新评审得到新报告 |
 
 - **能不能修改由宿主判断**，报告只按回复显示或隐藏，不自己判断。
 - 消息里不带页面路径：宿主按报告文件的位置自己找原页面。因此报告必须用 `text/link` 声明（§2.5）。
@@ -193,3 +215,4 @@
 | 2026-12-22 | §3、§4、§5 按 SPEC-DES-014 v2 / SPEC-DES-015 更新：「放进输入框」作废，改为报告勾选问题、在修改稿上修改；§4 登记 `od:critic-hello` / `od:critic-fix` 两组消息的 v1 格式 |
 | 2026-12-24 | v1.5：按 SPEC-DES-013 v1.7 更新快照位置（与原页面同目录，只拷 HTML）与输出目录（§2.1–§2.3）；更正 §2.4——评审进行中，已声明的报告只显示占位卡片、点不开；结论示例改为只写问题条数；§3 的 012、013 状态改为已有 |
 | 2026-12-24 | §4 按 SPEC-DES-014 v3 / SPEC-DES-015 v2 更新：`od:critic-hello` 加 `multiPage`；两种回执加 `message`；`reason` 加 `failed`；`od:critic-hello-ack` 可晚到、可多次 |
+| 2026-12-29 | §4 按 SPEC-DES-014 v4 / SPEC-DES-015 v3 增加：`od:critic-hello-ack` 的 `lock`、`items[].choices`、`od:critic-fix-focus`、`od:critic-re-review`；都是加法，`version` 不变 |
