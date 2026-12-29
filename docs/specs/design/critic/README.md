@@ -13,6 +13,7 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 | [deep-review-subagent.md](deep-review-subagent.md) | SPEC-DES-012 | 深评按批次派子代理 |
 | [critic-agent.md](critic-agent.md) | SPEC-DES-013 | 「DMG预审」按钮直接触发 Critic Agent |
 | [report-fix.md](report-fix.md) | SPEC-DES-014 | 报告里勾选问题、在修改稿上修改（Agent 侧） |
+| [report-fix-design.md](report-fix-design.md) | 014 / 015 附 | 勾选修改的下一版设计建议，给设计师（待出下一稿） |
 | [report-fix-skill.md](report-fix-skill.md) | SPEC-DES-015 | 报告里勾选问题、发起修改（skill 侧，给设计同事） |
 | [CHANGELOG.md](CHANGELOG.md) | — | Agent 侧版本日志：每次改动的提交、对用户的变化、依赖的 skill 版本、内网版本；顶部「阶段总览」用于对外汇报 |
 
