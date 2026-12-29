@@ -105,8 +105,8 @@
 | `od:critic-hello-ack` | 宿主 → 报告 | 回复支持的功能；收不到就说明不在 Octo 里或宿主版本较旧，报告保持原样 |
 | `od:critic-fix` | 报告 → 宿主 | 请求修改选中的问题（SPEC-DES-014 / 015） |
 | `od:critic-fix-ack` | 宿主 → 报告 | 修改请求的回执，一次请求可能回两次 |
-| `od:critic-fix-focus` | 报告 → 宿主 | **v4，Octo 待实现**：定位到左侧的修改卡片 |
-| `od:critic-re-review` | 报告 → 宿主 | **v4，Octo 待实现**：对原页面重新评审 |
+| `od:critic-fix-focus` | 报告 → 宿主 | **v4**：定位到左侧的修改卡片 |
+| `od:critic-re-review` | 报告 → 宿主 | **v4**：对原页面重新评审 |
 
 格式（v1）：
 
@@ -135,11 +135,12 @@
 }
 ```
 
-v4 新增（SPEC-DES-014 §10，2026-12-29 定稿）。`lock` 和两条新消息 skill 1.2.4 已支持，Octo 待实现；`choices` 两边都待实现：
+v4 新增（SPEC-DES-014 §10，2026-12-29 定稿）。已提 PR 待合入：Octo 侧全部；skill 侧 `lock` 和两条新消息自 1.2.4 起支持，`choices` 自 1.3.0 起支持：
 
 ```js
 // od:critic-hello-ack 加 lock。有 lock 时 features 不含 "fix"；没有 lock 时按原规则
 { type: "od:critic-hello-ack", version: 1, features: [], lock?: "modifying" | "pending" | "stale", message?: "…" }
+// od:critic-fix-ack 因为同样的原因拒绝时也带 lock
 
 // od:critic-fix 的 items 加 choices：这一条有几种做法可选时才带，每个问题至少 2 个选项，第一个是默认做法
 items: [ { id, no, severity, group, title, choices?: [ { question: "<要选什么>", options: ["<做法一>", "<做法二>"] } ] } ]

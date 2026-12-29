@@ -25,7 +25,7 @@ Critic 指 AI 评审 AI 生成页面的能力。当前只做 **DMG 评审**（sk
 |---|---|---|---|---|---|
 | 1 | [SPEC-DES-012](deep-review-subagent.md) 深评派子代理 | 深评更快、更稳 | [S] | 需 `fix1209g` 及以后；`report.md` 一处措辞待修 | 已合入（PR #1248，1.20.1 暂定） |
 | 2 | [SPEC-DES-013](critic-agent.md) Critic Agent 直接触发 | 点了必定开始评审；评审与对话并行；评审对象为快照、每次结果单独存放；不占生成上下文 | [M] | 无 | v1.5 已合入 dev（2026-12-21，UXAI PR #1291，`9cd932c09`，内网版本 1.22.1 暂定）；v1.6 评审卡片加载状态修复已合入（UXAI PR #1313，`7edc3df71`，同为 1.22.1）；v1.7 快照与原页面同目录（修复设计系统页面评审截图空白）已合入（UXAI PR #1319，`e60d723e7`）；v1.7.1 深评续派前先核对结果文件已合入（2026-12-22，UXAI PR #1329，`c4cedb8ab`），T13 观察结果待补 |
-| 3 | [SPEC-DES-014](report-fix.md) / [SPEC-DES-015](report-fix-skill.md) 勾选问题、在修改稿上修改 | 报告里勾选要改的问题，确认后 AI 在修改稿上一次改完；对照修改前后，由用户选择采用或放弃 | [M] | [S] | 已实现（014 v3.2 / 015 v2.1，2026-12-24）：Agent 侧 UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349) 已合入 dev（2026-12-26，`c2d706492`），内网已走通（2026-12-28 确认）；**下一版 014 v4（§10）、015 v3（§7）已定稿待实现**；skill 侧 PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9) 已合入（2026-12-24，当前 1.1.1） |
+| 3 | [SPEC-DES-014](report-fix.md) / [SPEC-DES-015](report-fix-skill.md) 勾选问题、在修改稿上修改 | 报告里勾选要改的问题，确认后 AI 在修改稿上一次改完；对照修改前后，由用户选择采用或放弃 | [M] | [S] | 已实现（014 v3.2 / 015 v2.1，2026-12-24）：Agent 侧 UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349) 已合入 dev（2026-12-26，`c2d706492`），内网已走通（2026-12-28 确认）；**014 v4（§10）、015 v3（§7，skill 1.3.0）已提 PR 待合入**（UXAI [#1377](https://github.com/MyHeavenDyf/UXAI/pull/1377)、[#1378](https://github.com/MyHeavenDyf/UXAI/pull/1378)，skill [#24](https://github.com/rubyjing0829-gif/Octo-critic/pull/24)），外网已验证；skill 侧 PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9) 已合入（2026-12-24，当前 1.1.1） |
 
 ## 后续需求（未排期）
 
@@ -47,7 +47,7 @@ critic 各特性在外网（开发者 Mac）做界面验证时共用这套环境
 | 项 | 现状 |
 |---|---|
 | 安装位置 | `~/.config/octo/skill/DMG预审`。文件夹名必须是 `DMG预审`（按钮按文件夹名找命令，见 [contract.md](contract.md) §2.1）。不在 `skill_config.json` 里登记的 skill 默认加载，不用改配置 |
-| 来源与版本 | 2026-12-24 起为 **1.1.0**（SPEC-DES-015，取自 `~/projects/Octo-critic` 的 `feat/octo-report-fix` 分支），版本看 `VERSION` 文件。换下来的旧包（v2.4，无版本号）备份在 `~/.config/octo/DMG预审-backup-v2.4-20261224` |
+| 来源与版本 | 2026-12-29 起为 **1.3.0**（SPEC-DES-015 v3，取自 `~/projects/Octo-critic` 的 `feat/fix-choices` 分支），版本看 `SKILL.md` 开头的 `version`（1.2.1 起没有 `VERSION` 文件）。上一版备份在 `~/.config/octo/DMG预审-backup-1.1.0-20261229`。换下来的旧包（v2.4，无版本号）备份在 `~/.config/octo/DMG预审-backup-v2.4-20261224` |
 | 依赖 | Node（本机 v22）；`playwright-core` 随包自带（`node_modules`），浏览器用本机 Chrome |
 | 自检 | `cd ~/.config/octo/skill/DMG预审 && node scripts/selftest.mjs`，最后一行是「自检通过」即可 |
 | 更新 | 拿到新包后整体替换这个文件夹（保持文件夹名不变），重跑自检。**应用运行中替换后要刷新技能列表**（技能管理页会触发 `POST /skill/refresh`）或重启应用，服务端对 skill 列表有缓存 |
