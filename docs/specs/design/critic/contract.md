@@ -135,7 +135,7 @@
 }
 ```
 
-v4 新增（SPEC-DES-014 §10，2026-12-29 定稿）。已提 PR 待合入：Octo 侧全部；skill 侧 `lock` 和两条新消息自 1.2.4 起支持，`choices` 自 1.3.0 起支持：
+v4 新增（SPEC-DES-014 §10，2026-12-29 定稿）。Octo 侧已合入（2026-12-29）；skill 侧 `lock` 和两条新消息自 1.2.4 起支持，`choices` 自 1.3.0 起支持：
 
 ```js
 // od:critic-hello-ack 加 lock。有 lock 时 features 不含 "fix"；没有 lock 时按原规则

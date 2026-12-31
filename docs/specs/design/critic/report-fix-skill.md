@@ -1,6 +1,6 @@
 # SPEC-DES-015 — DMG 报告勾选问题、发起修改（skill 侧）
 
-> 状态：v2.1 已实现（2026-12-24，skill 仓库分支 `feat/octo-report-fix`，提交 `2002a3c`，版本 1.1.0，PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9)，2026-12-24 已合入，当前 1.1.1），设计同事已检视；此后设计同事已发到 1.2.4（未剔除的问题都可勾选、按阶段显示提示条）。**v3 已提 PR [#24](https://github.com/rubyjing0829-gif/Octo-critic/pull/24) 待合入（1.3.0），见 §7** · 规模 [S] · 领域 skill/design
+> 状态：v2.1 已实现（2026-12-24，skill 仓库分支 `feat/octo-report-fix`，提交 `2002a3c`，版本 1.1.0，PR [#9](https://github.com/rubyjing0829-gif/Octo-critic/pull/9)，2026-12-24 已合入，当前 1.1.1），设计同事已检视；此后设计同事已发到 1.2.4（未剔除的问题都可勾选、按阶段显示提示条）。**v3 已提 PR [#24](https://github.com/rubyjing0829-gif/Octo-critic/pull/24) 已合入（1.3.0），见 §7** · 规模 [S] · 领域 skill/design
 >
 > 读者：DMG skill 作者（设计同事）及其 AI
 >
@@ -136,7 +136,7 @@ S1、S3–S8 可以在 skill 仓库内完成，不依赖 Octo。
 | 2026-12-24 | v2.1：已实现。补「没有可勾选的问题时不显示」（§2.2）、`--out-dir` 说法统一（§2.5）、同步的文档（§3）；补验证结果（§5） |
 | 2026-12-29 | v3 定稿（§7）：条目带上做法选项；修改指令保留建议原文 |
 
-## 7. v3：带上做法选项（1.3.0，PR [#24](https://github.com/rubyjing0829-gif/Octo-critic/pull/24) 待合入）
+## 7. v3：带上做法选项（1.3.0，PR [#24](https://github.com/rubyjing0829-gif/Octo-critic/pull/24) 已合入，2026-12-30）
 
 > 与 §2 不一致时以本节和 skill 1.2.4 的现状为准。由 Octo 开发提 PR，设计同事检视；新增功能，版本涨到 1.3.0。
 

@@ -1,6 +1,6 @@
 # SPEC-DES-014 — DMG 报告勾选问题、在修改稿上修改（Agent 侧）
 
-> 状态：v3.2 已实现（2026-12-24，UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349)，分支 `feat/critic-report-fix`，提交 `039f6de7f`、`a4f1d506c`），2026-12-26 已合入 dev（`c2d706492`），2026-12-28 确认内网已走通；v1「把修改指令放进输入框」作废；**v4 已提 PR 待合入（UXAI [#1377](https://github.com/MyHeavenDyf/UXAI/pull/1377)、[#1378](https://github.com/MyHeavenDyf/UXAI/pull/1378)，2026-12-29），外网已验证，见 §10**；§1–§7 写的是当前版本 v3.2 · 规模 [M] · 领域 agents/design
+> 状态：v3.2 已实现（2026-12-24，UXAI PR [#1349](https://github.com/MyHeavenDyf/UXAI/pull/1349)，分支 `feat/critic-report-fix`，提交 `039f6de7f`、`a4f1d506c`），2026-12-26 已合入 dev（`c2d706492`），2026-12-28 确认内网已走通；v1「把修改指令放进输入框」作废；**v4 已合入（UXAI [#1377](https://github.com/MyHeavenDyf/UXAI/pull/1377)、[#1378](https://github.com/MyHeavenDyf/UXAI/pull/1378)，2026-12-29），外网已验证，见 §10**；§1–§7 写的是当前版本 v3.2 · 规模 [M] · 领域 agents/design
 >
 > 分工：本 spec 只写 **Agent 侧**。报告里的勾选与发送是 skill 侧，见 [SPEC-DES-015](report-fix-skill.md)；两边之间的消息格式登记在 [SPEC-DES-011 §4](contract.md)
 >
@@ -371,7 +371,7 @@ flowchart TD
 ![等用户决定时的提示条](images/report-fix-v4-1.png)
 
 - 只影响同一个页面的报告，其他页面照常。
-- 「去处理」「查看进度」：先退出焦点模式（对话区被隐藏时），再滚动到这张修改卡片。「去处理」定位到底部两个按钮，橙色边框高亮约 2 秒：
+- 「去处理」「查看进度」：先退出焦点模式（对话区被隐藏时），再滚动到这张修改卡片。「去处理」定位到底部两个按钮，橙色边框高亮约 2 秒（v4.1 改为呼吸闪烁 3 次，共 3 秒）：
 
   ![点「去处理」后定位并高亮](images/report-fix-v4-4.png)
 - 「重新评审」：与修改卡片上的「重新评审」相同，对原页面再发起一次评审。
@@ -540,3 +540,4 @@ flowchart TD
 | 2026-12-28 | 内网走通，更新状态与验证结果；方案未改 |
 | 2026-12-29 | 新增 [report-fix-design.md](report-fix-design.md)：给设计师的下一版建议（确认面板选择做法、上一次修改没处理完时的限制和提示）；方案确认后再改本文 |
 | 2026-12-29 | v4 定稿（§10）：一轮一轮改，报告按阶段收起并提示；采用后旧报告不能再改，请重新评审；确认面板选择做法；失败原因不丢失 |
+| 2026-12-31 | v4.1：第 1 轮联调修正（UXAI [#1397](https://github.com/MyHeavenDyf/UXAI/pull/1397)）——「去处理」的高亮改为呼吸闪烁；采用、保留加埋点 `critic-fix-decision`；深评卡片可整段收起 |
